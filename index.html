@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบค่าไฟ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f9;--card:#fff;--ink:#0f1b2d;--mute:#64708a;--line:#e3e8f1;--a:#f2a100;--a2:#fff4d6;--b:#2563eb;--ok:#12a150;--bad:#e5484d;--sh:0 1px 2px rgba(15,27,45,.06),0 8px 24px rgba(15,27,45,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1220;--card:#151d30;--ink:#eef2fb;--mute:#93a0bb;--line:#26314a;--a2:#3a2d0a;--sh:none}}
+:root[data-theme=dark]{--bg:#0c1220;--card:#151d30;--ink:#eef2fb;--mute:#93a0bb;--line:#26314a;--a2:#3a2d0a;--sh:none}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Prompt,"Noto Sans Thai",sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.2px}
+.sub{color:var(--mute);font-size:12.5px}
+.sp{flex:1}
+.btn{border:0;border-radius:12px;padding:10px 16px;font:500 14px Prompt,sans-serif;cursor:pointer;color:var(--ink);background:var(--card);box-shadow:var(--sh);border:1px solid var(--line)}
+.btn.pri{background:var(--a);color:#1b1300;border-color:transparent;font-weight:600}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5}
+.tabs button{flex:1;max-width:200px;border:0;background:transparent;color:var(--mute);padding:8px;border-radius:12px;font:500 13px Prompt,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--a2);color:var(--ink)}
+.tabs svg{display:block;margin:0 auto 2px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--mute);padding:7px 16px;border-radius:9px;font:500 14px Prompt,sans-serif;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,select{font:400 14px Prompt,sans-serif;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px}
+.nav{width:40px;padding:0;text-align:center}
+.hero{background:linear-gradient(135deg,var(--a2),var(--card));border-color:transparent}
+.big{font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-1px}
+.big small{font-size:18px;font-weight:500;color:var(--mute);margin-left:4px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px}
+.k{font-size:12.5px;color:var(--mute)}
+.v{font-size:22px;font-weight:600}
+.mt{margin-top:14px}
+h2{font-size:16px;margin:0 0 10px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:12.5px}
+td.n,th.n{text-align:right}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--mute);font:11px Prompt,sans-serif}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--a2)}
+.up{color:var(--bad)}.down{color:var(--ok)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.cmp{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.cmp{grid-template-columns:1fr}.big{font-size:38px}}
+.dotA,.dotB{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.dotA{background:var(--a)}.dotB{background:var(--b)}
+.st{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.st.ok{color:var(--ok)}.st.off{color:var(--bad)}
+.hide{display:none}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;margin-top:10px;position:relative;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;min-width:84px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit;scroll-snap-align:center}
+.chip small{color:var(--mute);font-size:11.5px}.chip b{font-size:14px;font-weight:600;white-space:nowrap}.chip em{font-style:normal;font-size:12px;color:var(--mute)}
+.chip.on{background:var(--a);border-color:var(--a);color:#1b1300}.chip.on small,.chip.on em{color:#4a3500}
+.chip.no{opacity:.55}
+.rl{flex:1;text-align:center;font-weight:600}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:18px;max-width:600px;width:calc(100% - 24px);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+select{max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>⚡ ระบบค่าไฟ</h1><div class="sub" id="upd">กำลังโหลดข้อมูล…</div></div>
+  <div class="sp"></div>
+  <span class="st" id="st">…</span>
+  <button class="btn" id="refresh" title="โหลดข้อมูลใหม่">รีเฟรช</button>
+  <button class="btn" id="theme" title="สลับโหมดสว่าง/มืด">◐</button>
+  <a href="#" id="send" class="btn pri" style="text-decoration:none;display:inline-block">+ ส่งค่าไฟ</a>
+</header>
+
+<div class="card hide" id="warn" style="border-color:var(--bad);margin-bottom:12px"><b>ตอนนี้แสดงข้อมูลสำรอง ไม่ใช่ข้อมูลจากชีต</b><div class="sub">หน้านี้อ่านชีตไม่ได้ ถ้าเปิดดูในแชต Claude หรือเปิดจากตัวอย่างไฟล์ จะเป็นแบบนี้เสมอ ให้นำไฟล์ไปโฮสต์เป็นเว็บ (เช่น GitHub Pages หรือ Netlify) และตั้งชีตเป็น "ทุกคนที่มีลิงก์ ดูได้"</div></div>
+
+<!-- ภาพรวม -->
+<section id="p-dash">
+  <div class="card">
+    <div class="row">
+      <div class="seg" id="mode"><button data-m="day">รายวัน</button><button data-m="week">รายสัปดาห์</button><button data-m="month">รายเดือน</button></div>
+      <div class="sp"></div>
+      <button class="btn" id="latest">ล่าสุด</button>
+    </div>
+    <div class="strip" id="strip" role="listbox" aria-label="เลือกช่วงเวลา"></div>
+    <div class="row mt"><button class="btn nav" id="prev" aria-label="ก่อนหน้า">‹</button><div class="rl" id="rangeLbl"></div><button class="btn nav" id="next" aria-label="ถัดไป">›</button></div>
+  </div>
+  <div class="card hero mt">
+    <div class="row"><div class="k" id="heroLbl">ค่าไฟรวมในช่วงที่เลือก</div><div class="sp"></div><button class="btn" id="how">ดูวิธีคิด</button></div>
+    <div class="big"><span id="tBaht">0</span><small>บาท</small></div>
+    <div class="sub" id="note"></div>
+    <div class="grid" id="kpis"></div>
+  </div>
+  <div class="card mt"><h2 id="chTitle">กราฟค่าไฟ</h2><div id="chart"></div></div>
+  <div class="card mt"><h2>รายการในช่วงนี้</h2><div class="tbl" id="list"></div></div>
+</section>
+
+<!-- เปรียบเทียบ -->
+<section id="p-cmp" class="hide">
+  <div class="card">
+    <div class="row">
+      <div class="seg" id="cmode"><button data-m="day">วัน</button><button data-m="week">สัปดาห์</button><button data-m="month">เดือน</button></div>
+      <div class="sp"></div>
+      <button class="btn" id="swap">⇅ สลับ A/B</button>
+    </div>
+    <div class="row mt"><span class="dotA"></span><select id="pa" style="flex:1" aria-label="ช่วง A"></select></div>
+    <div class="row" style="margin-top:8px"><span class="dotB"></span><select id="pb" style="flex:1" aria-label="ช่วง B"></select>
+    </div>
+  </div>
+  <div class="cmp mt" id="cards"></div>
+  <div class="card mt"><h2>เทียบรายวัน</h2><div id="cchart"></div></div>
+  <div class="card mt"><h2>สรุปผล</h2><div id="verdict"></div></div>
+</section>
+
+<!-- ทั้งหมด -->
+<section id="p-all" class="hide">
+  <div class="card"><h2>ภาพรวมทั้งหมด</h2><div class="grid" id="allk"></div></div>
+  <div class="card mt"><h2>ตารางสรุปจากชีต (รายเดือน / รายสัปดาห์ / รายวัน)</h2><div class="tbl" id="monthTbl"></div></div>
+  <div class="card mt"><h2>ข้อมูลทั้งหมดจากชีต</h2><div class="tbl" id="allTbl"></div></div>
+</section>
+</div>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="row mt"><div class="sp"></div><button class="btn pri" id="dlgClose">ปิด</button></div></dialog>
+
+<nav class="tabs" id="tabs">
+  <button data-p="dash" class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>ภาพรวม</button>
+  <button data-p="cmp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>เปรียบเทียบ</button>
+  <button data-p="all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>ทั้งหมด</button>
+</nav>
+
+<script>
+/* ===== ตั้งค่า ===== */
+const SHEET_ID="1ADrgOEmU1o4PUHtCXuvsT0GQ_0khTDROaU5Uerv49IM";
+const FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSdSZnYbIi3rZ9fOjD8zJfgGDad6zSeoFpDjSl3hTdb5BNbCbg/viewform";
+const SHEET_TAB="";            // ใส่ชื่อแท็บ ถ้าไม่ใช่แท็บแรก เช่น "การตอบแบบฟอร์ม 1"
+const CYCLE_START=22;         // รอบบิล: วันที่ 1 ของเดือน = วันที่ 22 ของเดือนก่อนหน้า (เดือนที่ 22 ก.ย.–21 ต.ค. = "ตุลาคม")
+const TABS={day:"รายวัน",week:"รายสัปดาห์",month:"รายเดือน"}; // ชื่อแท็บสรุปในชีต
+const AMOUNT_COL={day:"",week:"",month:""}; // ชื่อหัวคอลัมน์ยอดเงินของแต่ละแท็บ (เว้นว่าง = เว็บเดาจากหัวคอลัมน์)
+const UNIT_COL={day:"",week:"",month:""};   // ชื่อหัวคอลัมน์หน่วยไฟ (เว้นว่าง = เดาอัตโนมัติ)
+const MONTH_NAMED_BY="end";    // แถวรอบบิลตั้งชื่อตามเดือนที่ "จบ" (end) หรือ "เริ่ม" (start) เช่น 22 ก.ย.–21 ต.ค.
+const REFRESH_MS=60000;        // รีเฟรชอัตโนมัติ (มิลลิวินาที)
+/* คอลัมน์ในชีต: A ประทับเวลา | B วันที่ | C เวลา | D เลขมิเตอร์ | E ข้อความ | F หน่วยที่ใช้ | G ยอดเงิน */
+
+/* ข้อมูลสำรอง (ใช้เมื่อโหลดชีตไม่ได้) */
+const SNAP=[["12/9/2026","21:42",3325,"",0,0],["13/9/2026","19:20",3353,"",28,140],["14/9/2026","18:10",3377,"",24,120],["15/9/2026","17:30",3411,"",34,170],["16/9/2026","16:52",3438,"",27,135],["17/9/2026","7:30",3461,"",23,115],["17/9/2026","16:59",3465,"",4,20],["17/9/2026","18:47",3468,"เปิดแอร์ได้ 10 กว่านาที",3,15],["18/9/2026","7:18",3488,"",20,100],["18/9/2026","18:17",3492,"ถึงบ้าน",4,20],["19/9/2026","7:32",3519,"ออกจากบ้าน",27,135],["19/9/2026","15:10",3523,"กลับถึงบ้าน",4,20],["19/9/2026","19:52",3534,"กลับบ้าน",11,55],["20/9/2026","10:36",3559,"กลับจากตลาด",25,125],["20/9/2026","11:00",3559,"เปิดแอร์ตอนเข้า",0,0],["21/9/2026","7:40",3599,"ออกจากบ้าน",40,200],["21/9/2026","16:56",3603,"กลับถึงบ้าน",4,20],["22/9/2026","17:39",3635,"เปิดแอร์สักพัก",32,160],["23/9/2026","7:30",3666,"ออกจากบ้าน",31,155],["23/9/2026","15:48",3671,"ถึงบ้าน",5,25],["23/9/2026","16:50",3674,"เปิดแอร์ได้ 1 ซม.",3,15],["24/9/2026","7:30",3704,"ออกจากบ้าน",30,150],["24/9/2026","16:00",3706,"ถึงบ้าน",2,10],["25/9/2026","17:45",3742,"ออกจากบ้าน",36,180],["25/9/2026","18:18",3743,"ถึงบ้าน",1,5],["27/9/2026","7:57",3772,"ออกจากบ้าน",29,145],["28/9/2026","7:20",3796,"ออกจากบ้าน",24,120],["1/10/2026","8:04",3915,"ออกจากบ้าน",119,595],["1/10/2026","18:11",3928,"ถึงบ้าน",13,65],["2/10/2026","7:34",3963,"ออกจากบ้าน",35,175],["2/10/2026","16:38",3975,"ถึงบ้าน",12,60],["3/10/2026","8:10",4021,"ออกจากบ้าน",46,230],["3/10/2026","18:37",4031,"ถึงบ้าน",10,50],["3/10/2026","22:08",4044,"ตอนกลางคืนออกไปเอาของ",13,65],["4/10/2026","8:00",4064,"ออกจากบ้าน",20,100],["5/10/2026","10:14",4120,"ออกจากบ้าน",56,280],["7/10/2026","9:01",4194,"ออกจากบ้าน",74,370],["8/10/2026","17:47",4247,"ถึงบ้าน",53,265],["10/10/2026","16:08",4340,"ถึงบ้าน",93,465]];
+
+/* ===== ยูทิลิตี้ ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TH_M=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const TH_MF=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const TH_D=["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."];
+const nf=n=>Number(n||0).toLocaleString("th-TH",{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dayStart=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const weekStart=d=>{const x=dayStart(d);const w=(x.getDay()+6)%7;return addD(x,-w)};
+const sD=d=>`${d.getDate()} ${TH_M[d.getMonth()]}`;
+const fD=d=>`${d.getDate()} ${TH_M[d.getMonth()]} ${d.getFullYear()+543}`;
+function parseDate(s){
+  s=String(s||"").trim();let m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m){let y=+m[3];if(y>2400)y-=543;return new Date(y,+m[2]-1,+m[1])}
+  m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+  m=s.match(/Date\((\d+),(\d+),(\d+)\)/);if(m)return new Date(+m[1],+m[2],+m[3]);
+  return null;
+}
+function parseCSV(t){const r=[];let row=[],c="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;else if(ch==","){row.push(c);c=""}
+    else if(ch=="\n"){row.push(c);r.push(row);row=[];c=""}else if(ch!="\r")c+=ch}
+  if(c||row.length){row.push(c);r.push(row)}return r}
+const num=v=>{const n=parseFloat(String(v||"").replace(/[^\d.\-]/g,""));return isNaN(n)?0:n};
+function toRows(arr){return arr.map(a=>{const d=parseDate(a[0]);return d?{d,k:key(d),time:a[1]||"",meter:num(a[2]),note:a[3]||"",u:num(a[4]),b:num(a[5])}:null}).filter(Boolean).sort((x,y)=>x.d-y.d||x.time.localeCompare(y.time,"en",{numeric:true}))}
+
+/* ===== ข้อมูล ===== */
+SNAP.forEach(x=>x[5]=Math.round(x[4]*440)/100); // ข้อมูลสำรองออฟไลน์เท่านั้น (4.40 บาท/หน่วย ตามแท็บรายวัน)
+let ROWS=toRows(SNAP), live=false;
+function dayRecords(T){
+  const ix=re=>T.head.findIndex(h=>re.test(h)),iB=T.head.findIndex(h=>h==="ยอด");
+  const iD=ix(/^วันที่$/),iT=ix(/เวลา/),iM=ix(/มิเตอร์/),iU=ix(/หน่วยที่ใช้/),iN=ix(/ข้อความ/);
+  if(iD<0||iU<0||iB<0)return null;
+  return toRows(T.rows.map(r=>[r[iD],r[iT],r[iM],r[iN],r[iU],r[iB]]))}
+async function load(){
+  $("#refresh").disabled=true;
+  try{
+    const ks=Object.keys(TABS),res=await Promise.all(ks.map(k=>loadTab(TABS[k])));
+    TT={};ks.forEach((k,i)=>TT[k]=res[i]);
+    let rows=TT.day?dayRecords(TT.day):null;
+    if(!rows||!rows.length){   // สำรอง: แท็บแรก (บันทึกฟอร์ม)
+      const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv${SHEET_TAB?"&sheet="+encodeURIComponent(SHEET_TAB):""}&_=${Date.now()}`;
+      const res2=await fetch(url);if(!res2.ok)throw 0;const t=await res2.text();if(t.trim().startsWith("<"))throw 0;
+      rows=toRows(parseCSV(t).slice(1).map(r=>[r[1],r[2],r[3],r[4],r[5],r[6]]))}
+    if(!rows||!rows.length)throw 0;
+    ROWS=rows;live=true;
+  }catch(e){live=false;TT={}}
+  $("#warn").classList.toggle("hide",live);
+  $("#st").textContent=live?"● เชื่อมต่อชีตแล้ว":"○ ข้อมูลสำรอง";
+  $("#st").className="st "+(live?"ok":"off");
+  $("#st").title=live?"":"โหลดชีตไม่ได้: ตรวจว่าแชร์ชีตเป็น 'ทุกคนที่มีลิงก์ดูได้' และเปิดไฟล์นี้ผ่านเว็บ (https)";
+  $("#upd").textContent="อัปเดตล่าสุด "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})+` · ${ROWS.length} รายการ`;
+  $("#refresh").disabled=false;
+  initAnchors();render();
+}
+
+/* ===== ยอดเงิน: อ่านจากแท็บสรุปในชีตโดยตรง (เว็บไม่คำนวณ ไม่แก้ตัวเลข) ===== */
+const r2=n=>Math.round(n*100)/100;
+let TT={};   // {day,week,month} = {head:[...], rows:[[...]]}
+async function loadTab(name){
+  try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`);
+    if(!r.ok)return null;const t=await r.text();if(t.trim().startsWith("<"))return null;
+    const g=parseCSV(t).filter(x=>x.some(c=>c.trim()));if(g.length<2)return null;
+    return{head:g[0].map(h=>h.trim()),rows:g.slice(1)}}catch(e){return null}}
+function colIdx(m,ov,re,lastMatch){
+  const T=TT[m];if(!T)return-1;if(ov){const i=T.head.indexOf(ov);if(i>=0)return i}
+  let f=-1;T.head.forEach((h,i)=>{if(re.test(h)&&(lastMatch||f<0))f=i});return f}
+const amtIdx=m=>{let i=colIdx(m,AMOUNT_COL[m],/สุทธิ|ทั้งสิ้น|ทั้งหมด/,true);if(i<0)i=colIdx(m,"",/ยอด|บาท|ค่าไฟ|รวม/,true);return i<0&&TT[m]?TT[m].head.length-1:i};
+const unitIdx=m=>{const i=colIdx(m,UNIT_COL[m],/หน่วยรวม/,false);return i>=0?i:colIdx(m,"",/หน่วย/,false)};
+function tabRow(m,r){
+  const T=TT[m];if(!T)return null;
+  const nm=MONTH_NAMED_BY=="start"?r.s:cycleOf(r.s),mf=TH_MF[nm.getMonth()],ms=TH_M[nm.getMonth()];
+  if(m=="day"){const ci=T.head.findIndex(h=>/สรุป/.test(h));
+    if(ci>=0)return T.rows.find(row=>{const d=parseDate(row[ci]);return d&&d>=r.s&&d<r.e})||null}
+  for(const row of T.rows){
+    const cells=row.map(x=>x.trim()),ds=cells.map(parseDate).filter(Boolean);
+    if(ds.length){if(ds.some(d=>d>=r.s&&d<r.e))return row;continue}
+    if(m=="month"){const txt=cells.join(" "),y=txt.match(/(20\d\d|25\d\d)/);
+      if(txt.includes(mf)||txt.includes(ms)){const yy=nm.getFullYear();if(!y||+y[1]===yy||+y[1]===yy+543)return row}}}
+  return null}
+function totalOf(mode,rs,r){
+  const s=sum(rs),row=tabRow(mode,r);
+  if(row){const ui=unitIdx(mode);return{...s,u:ui>=0?num(row[ui]):s.u,b:num(row[amtIdx(mode)]),row,src:`แท็บ "${TABS[mode]}" ในชีต`}}
+  if(mode=="month")return{...s,b:null,missing:true};
+  return{...s,src:"ผลรวมจากแท็บบันทึกในชีต"}}
+const fb=t=>t.b==null?"–":nf(t.b);
+function gridTable(m){const T=TT[m];return`<table style="min-width:520px"><thead><tr>${T.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${T.rows.map(r=>`<tr>${T.head.map((_,i)=>`<td>${r[i]||""}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
+
+/* ===== ช่วงเวลา ===== */
+const cycleOf=d=>new Date(d.getFullYear(),d.getMonth()+(d.getDate()>=CYCLE_START?1:0),1);
+function range(mode,a){
+  if(mode=="day"){const s=dayStart(a);return{s,e:addD(s,1),lbl:`${TH_D[s.getDay()]} ${fD(s)}`,n:1}}
+  if(mode=="week"){const s=weekStart(a);return{s,e:addD(s,7),lbl:`${sD(s)} – ${fD(addD(s,6))}`,n:7}}
+  const c=cycleOf(a),s=new Date(c.getFullYear(),c.getMonth()-1,CYCLE_START),e=new Date(c.getFullYear(),c.getMonth(),CYCLE_START);
+  return{s,e,lbl:`${TH_MF[c.getMonth()]} ${c.getFullYear()+543} (${sD(s)} – ${sD(addD(e,-1))})`,n:Math.round((e-s)/864e5)}}
+const inRange=r=>ROWS.filter(x=>x.d>=r.s&&x.d<r.e);
+const sum=rs=>({u:rs.reduce((a,x)=>a+x.u,0),b:rs.reduce((a,x)=>a+x.b,0),n:rs.length});
+const perDay=r=>Array.from({length:r.n},(_,i)=>{const d=addD(r.s,i),k=key(d);return{d,...sum(ROWS.filter(x=>x.k==k))}});
+function shift(mode,a,dir){if(mode=="day")return addD(a,dir);if(mode=="week")return addD(a,7*dir);const c=cycleOf(a);return new Date(c.getFullYear(),c.getMonth()+dir,1)}
+const lastD=()=>ROWS.length?ROWS[ROWS.length-1].d:new Date();
+function periods(mode){
+  if(!ROWS.length)return[];
+  const endR=range(mode,new Date(Math.max(lastD(),dayStart(new Date())))).e,f=ROWS[0].d,out=[];
+  let a=mode=="day"?dayStart(f):mode=="week"?weekStart(f):cycleOf(f);
+  for(;;){const r=range(mode,a);if(r.s>=endR)break;out.push({a,r,t:totalOf(mode,inRange(r),r)});a=shift(mode,a,1)}
+  return out}
+
+/* ===== กราฟ SVG ===== */
+function bars(series,colors,labels,unit){
+  const W=640,H=230,L=40,B=26,T=14,gap=series[0].length>20?2:6;
+  const max=Math.max(1,...series.flat()),n=series[0].length,k=series.length,gw=(W-L-6)/n,bw=Math.max(2,(gw-gap)/k);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let i=0;i<=4;i++){const y=T+(H-T-B)*i/4;s+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${nf(Math.round(max*(1-i/4)))}</text>`}
+  const step=Math.ceil(n/(n>16?16:n));
+  for(let i=0;i<n;i++){series.forEach((sr,j)=>{const h=(H-T-B)*sr[i]/max,x=L+i*gw+gap/2+j*bw;
+    s+=`<rect x="${x}" y="${H-B-h}" width="${bw}" height="${Math.max(h,sr[i]>0?2:0)}" rx="3" fill="${colors[j]}"><title>${labels[i]}: ${nf(sr[i])} ${unit}</title></rect>`});
+    if(i%step==0)s+=`<text x="${L+i*gw+gw/2}" y="${H-8}" text-anchor="middle">${labels[i]}</text>`}
+  return s+"</svg>"}
+function table(rs,withDate){
+  if(!rs.length)return`<div class="empty">ยังไม่มีข้อมูลในช่วงนี้</div>`;
+  return`<table><thead><tr>${withDate?"<th>วันที่</th>":""}<th>เวลา</th><th class="n">เลขมิเตอร์</th><th class="n">หน่วย</th><th class="n">บาท (ชีต)</th><th>หมายเหตุ</th></tr></thead><tbody>`+
+  rs.map(x=>`<tr>${withDate?`<td>${fD(x.d)}</td>`:""}<td>${x.time}</td><td class="n">${nf(x.meter)}</td><td class="n">${nf(x.u)}</td><td class="n"><b>${nf(x.b)}</b></td><td>${x.note||"–"}</td></tr>`).join("")+"</tbody></table>"}
+
+/* ===== หน้าต่างวิธีคิด (แสดงค่าจากชีต) ===== */
+function showHow(r,m){
+  const t=totalOf(m,inRange(r),r);
+  let h=`<h2>วิธีคิดค่าไฟ · ${r.lbl}</h2><p class="sub">ข้อมูลนี้มาจากชีตโดยตรง เว็บไม่ได้คำนวณหรือแก้ตัวเลข</p>`;
+  if(t.row)h+=`<p class="sub">ที่มา: ${t.src}</p><div class="tbl"><table style="min-width:0"><tbody>`+TT[m].head.map((k,i)=>(m=="day"&&i<TT.day.head.findIndex(h=>/สรุป/.test(h)))?"":`<tr${i==amtIdx(m)?' class="tot"':""}><td>${k||"คอลัมน์ "+(i+1)}</td><td class="n">${t.row[i]||"–"}</td></tr>`).join("")+`</tbody></table></div>`+(m=="day"?`<p class="sub mt">รายการของวันนี้ (จากแท็บรายวัน)</p><div class="tbl">${table(inRange(r),false)}</div>`:"");
+  else if(m=="month")h+=`<div class="empty">${TT.month?"ไม่พบแถวของรอบนี้ในแท็บรายเดือน ด้านล่างคือข้อมูลทั้งแท็บ":"ยังไม่ได้เชื่อมต่อชีต หรืออ่านแท็บรายเดือนไม่ได้"}</div>`+(TT.month?`<div class="tbl">${gridTable("month")}</div>`:"");
+  else h+=`<p class="sub">ที่มา: ${t.src} — รายการที่นำมารวม</p><div class="tbl">${table(inRange(r),true)}</div>`;
+  h+=`<p class="sub mt"><a href="https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit" target="_blank" rel="noopener">เปิดชีตต้นฉบับ</a></p>`;
+  $("#dlgBody").innerHTML=h;$("#dlg").showModal()}
+
+/* ===== ภาพรวม ===== */
+const S={mode:"day",a:new Date(),cm:"month",ca:new Date(),cb:new Date()};
+function initAnchors(){if(!ROWS.length||S.init)return;S.init=1;S.a=lastD();S.cb=lastD();S.ca=shift("month",lastD(),-1)}
+function renderStrip(){
+  const ps=periods(S.mode),cur=range(S.mode,S.a).s.getTime(),st=$("#strip");
+  st.innerHTML=ps.map(p=>{const s=p.r.s,on=s.getTime()==cur;let top,mid;
+    if(S.mode=="day"){top=TH_D[s.getDay()];mid=s.getDate()+" "+TH_M[s.getMonth()]}
+    else if(S.mode=="week"){top="สัปดาห์";mid=sD(s)+"–"+sD(addD(s,6))}
+    else{const c=cycleOf(p.a);top="รอบ "+TH_M[c.getMonth()]+" "+String((c.getFullYear()+543)%100);mid=sD(s)+"–"+sD(addD(p.r.e,-1))}
+    return`<button class="chip${on?" on":""}${p.t.n?"":" no"}" data-i="${s.getTime()}"><small>${top}</small><b>${mid}</b><em>${p.t.b!=null?nf(Math.round(p.t.b))+" ฿":"–"}</em></button>`}).join("");
+  const el=st.querySelector(".on");if(el)st.scrollLeft=el.offsetLeft-st.clientWidth/2+el.clientWidth/2}
+function render(){
+  const r=range(S.mode,S.a),rs=inRange(r),t=totalOf(S.mode,rs,r),mo=S.mode=="month";
+  $$("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.m==S.mode));
+  $("#rangeLbl").textContent=r.lbl;renderStrip();
+  $("#heroLbl").textContent=mo?"ค่าไฟรอบบิลนี้ (ตามชีต)":"ค่าไฟรวมในช่วงที่เลือก (ตามชีต)";
+  $("#note").textContent=mo&&t.missing?"ไม่พบแถวของรอบนี้ในแท็บรายเดือน (หรือยังไม่ได้เชื่อมต่อชีต)":[t.src?"ที่มา: "+t.src:"",mo&&rs.length&&lastD()<addD(r.e,-1)?`ยังไม่ครบรอบบิล · สะสมถึง ${fD(lastD())}`:""].filter(Boolean).join(" · ");
+  $("#tBaht").textContent=fb(t);
+  const pd=perDay(r),days=pd.filter(x=>x.d<=new Date()),act=days.filter(x=>x.n>0);
+  const avg=act.length&&t.b!=null?t.b/act.length:0,mx=days.reduce((m,x)=>x.b>m.b?x:m,{b:-1});
+  const last=rs.length?rs[rs.length-1].meter:(ROWS.filter(x=>x.d<r.e).pop()||{}).meter;
+  $("#kpis").innerHTML=[["หน่วยไฟที่ใช้",nf(t.u)+" หน่วย"],["จำนวนครั้งที่บันทึก",t.n+" ครั้ง"],["เฉลี่ยต่อวัน",nf(avg)+" บาท"],["เฉลี่ย/หน่วย",t.u&&t.b!=null?nf(t.b/t.u)+" บาท":"–"],
+    ...(r.n>1&&mx.b>0?[["วันที่ใช้สูงสุด",sD(mx.d)+" ("+nf(mx.b)+" บาท)"]]:[]),["เลขมิเตอร์ล่าสุด",nf(last)]].map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  if(S.mode=="day"){$("#chTitle").textContent="ค่าไฟแต่ละครั้งที่บันทึก (บาท)";
+    $("#chart").innerHTML=rs.length?bars([rs.map(x=>x.b)],["var(--a)"],rs.map(x=>x.time),"บาท"):`<div class="empty">ไม่มีการบันทึกในวันนี้</div>`}
+  else{$("#chTitle").textContent="ค่าไฟรายวัน (บาท ตามชีต)";
+    $("#chart").innerHTML=bars([pd.map(x=>x.b)],["var(--a)"],pd.map(x=>S.mode=="week"?TH_D[x.d.getDay()]+" "+x.d.getDate():x.d.getDate()),"บาท")}
+  $("#list").innerHTML=table(rs,S.mode!="day");
+  renderCmp();renderAll()}
+
+/* ===== เปรียบเทียบ ===== */
+function fillSel(el,mode,a){
+  const cur=range(mode,a).s.getTime();
+  el.innerHTML=periods(mode).reverse().map(p=>`<option value="${p.r.s.getTime()}"${p.r.s.getTime()==cur?" selected":""}>${p.r.lbl} · ${p.t.b!=null?nf(Math.round(p.t.b))+" บาท":"ไม่มีข้อมูล"}</option>`).join("")}
+function renderCmp(){
+  const m=S.cm;$$("#cmode button").forEach(b=>b.classList.toggle("on",b.dataset.m==m));
+  fillSel($("#pa"),m,S.ca);fillSel($("#pb"),m,S.cb);
+  const ra=range(m,S.ca),rb=range(m,S.cb),ta=totalOf(m,inRange(ra),ra),tb=totalOf(m,inRange(rb),rb);
+  const card=(r,t,dot,w)=>`<div class="card"><div class="k"><span class="${dot}"></span>${r.lbl}</div><div class="big">${fb(t)}<small>บาท</small></div><div class="sub">${nf(t.u)} หน่วย · ${t.n} ครั้ง</div><button class="btn mt" data-how="${w}">ดูวิธีคิด</button></div>`;
+  $("#cards").innerHTML=card(ra,ta,"dotA","a")+card(rb,tb,"dotB","b");
+  const A=perDay(ra),B=perDay(rb),n=Math.max(A.length,B.length),pa=A.map(x=>x.b),pb=B.map(x=>x.b);
+  while(pa.length<n)pa.push(0);while(pb.length<n)pb.push(0);
+  $("#cchart").innerHTML=m=="day"?((ta.n||tb.n)?bars([[ta.b],[tb.b]],["var(--a)","var(--b)"],["รวมทั้งวัน"],"บาท"):`<div class="empty">ไม่มีข้อมูล</div>`)
+    :bars([pa,pb],["var(--a)","var(--b)"],pa.map((_,i)=>m=="week"?TH_D[addD(ra.s,i).getDay()]:i+1),"บาท (ตามชีต)");
+  if(ta.b==null||tb.b==null){$("#verdict").innerHTML=`<div class="empty">เปรียบเทียบไม่ได้: ไม่พบยอดของบางช่วงในแท็บรายเดือน</div>`;return}
+  const diff=r2(tb.b-ta.b),pct=ta.b?diff/ta.b*100:null,du=tb.u-ta.u,cls=diff>0?"up":diff<0?"down":"";
+  const da=Math.max(1,A.filter(x=>x.n).length),db=Math.max(1,B.filter(x=>x.n).length);
+  $("#verdict").innerHTML=`<div class="grid">
+   <div><div class="k">ส่วนต่างค่าไฟ (B − A)</div><div class="v ${cls}">${diff>0?"+":""}${nf(diff)} บาท</div></div>
+   <div><div class="k">เปลี่ยนแปลง</div><div class="v ${cls}">${pct==null?"–":(diff>0?"+":"")+nf(pct)+"%"}</div></div>
+   <div><div class="k">ส่วนต่างหน่วยไฟ</div><div class="v ${cls}">${du>0?"+":""}${nf(du)} หน่วย</div></div>
+   <div><div class="k">เฉลี่ยต่อวัน A → B</div><div class="v">${nf(ta.b/da)} → ${nf(tb.b/db)}</div></div></div>
+   <p class="sub mt">${diff==0?"ค่าไฟของสองช่วงเท่ากัน":diff>0?`ช่วง B ใช้ไฟ<b class="up"> มากกว่า </b>ช่วง A ${nf(Math.abs(diff))} บาท`:`ช่วง B ใช้ไฟ<b class="down"> น้อยกว่า </b>ช่วง A ${nf(Math.abs(diff))} บาท`}${m!="day"&&da!=db?" (จำนวนวันที่มีข้อมูลไม่เท่ากัน ดูค่าเฉลี่ยต่อวันประกอบ)":""}</p>`}
+
+/* ===== ทั้งหมด ===== */
+function renderAll(){
+  const t=sum(ROWS),days=new Set(ROWS.map(x=>x.k)).size;
+  $("#allk").innerHTML=[["ยอดสะสมตามชีต",nf(t.b)+" บาท"],["หน่วยไฟสะสม",nf(t.u)+" หน่วย"],["จำนวนวันที่มีข้อมูล",days+" วัน"],["เลขมิเตอร์ล่าสุด",nf((ROWS[ROWS.length-1]||{}).meter)]].map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  $("#monthTbl").innerHTML=["month","week","day"].filter(m=>TT[m]).map(m=>`<div class="k mt">แท็บ "${TABS[m]}"</div><div class="tbl">${gridTable(m)}</div>`).join("")||`<div class="empty">ยังไม่ได้เชื่อมต่อชีต หรืออ่านแท็บสรุปไม่ได้</div>`;
+  $("#allTbl").innerHTML=table([...ROWS].reverse(),true)}
+
+/* ===== เหตุการณ์ ===== */
+$("#send").href=FORM_URL;
+$("#refresh").onclick=load;
+$("#theme").onclick=()=>{const d=document.documentElement,dark=getComputedStyle(d).getPropertyValue("--bg").trim()=="#0c1220";d.dataset.theme=dark?"light":"dark"};
+$$("#tabs button").forEach(b=>b.onclick=()=>{$$("#tabs button").forEach(x=>x.classList.toggle("on",x==b));["dash","cmp","all"].forEach(p=>$("#p-"+p).classList.toggle("hide",p!=b.dataset.p));scrollTo(0,0)});
+$$("#mode button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;render()});
+$("#prev").onclick=()=>{S.a=shift(S.mode,S.a,-1);render()};
+$("#next").onclick=()=>{S.a=shift(S.mode,S.a,1);render()};
+$("#latest").onclick=()=>{S.a=lastD();render()};
+$("#strip").onclick=e=>{const b=e.target.closest(".chip");if(b){S.a=new Date(+b.dataset.i);render()}};
+$("#how").onclick=()=>showHow(range(S.mode,S.a),S.mode);
+$$("#cmode button").forEach(b=>b.onclick=()=>{S.cm=b.dataset.m;S.ca=shift(S.cm,S.cb,-1);renderCmp()});
+$("#pa").onchange=e=>{S.ca=new Date(+e.target.value);renderCmp()};
+$("#pb").onchange=e=>{S.cb=new Date(+e.target.value);renderCmp()};
+$("#swap").onclick=()=>{[S.ca,S.cb]=[S.cb,S.ca];renderCmp()};
+$("#cards").onclick=e=>{const b=e.target.closest("[data-how]");if(b)showHow(range(S.cm,b.dataset.how=="a"?S.ca:S.cb),S.cm)};
+$("#dlgClose").onclick=()=>$("#dlg").close();
+
+initAnchors();render();load();setInterval(load,REFRESH_MS);
+</script>
+</body>
+</html>
