@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/api", "destination": "https://rueosora8080.43.255.241.169.sslip.io/xmas/api" }
+  ]
+}
