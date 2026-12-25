@@ -1,100 +1,77 @@
 <!doctype html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
+<html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>รับของขวัญ หลบถ่าน</title>
-<meta name="claude:search" content="เกมอาร์เคดภาษาไทย ลากตะกร้ารับของขวัญที่ตกลงมาและหลบก้อนถ่าน เก็บคะแนนสูงสุด เล่นได้ทั้งมือถือและคีย์บอร์ด Catch the falling gifts game.">
+<t่itle>ืาสรวมเกมคริสต์มาส</title>
+<meta name="claude:search" content="รวมมินิเกมคริสต์มาสภาษาไทย 4 เกม ใช้อิโมจิ ได้แก่ รับของขวัญ ขับเลื่อนหิมะ จับคู่ภาพ และจิ้มซานต้า ฉากหิมะตกและการ์ดสีสดใส Christmas emoji mini games.">
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#dcecf7;--ink:#16324f;--sky:#f4faff;--btn:#c2334d;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1d33;--ink:#e6f1ff;--sky:#162a47}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1d33;--ink:#e6f1ff;--sky:#162a47}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:Mali,sans-serif;display:flex;flex-direction:column;align-items:center;padding:10px;gap:8px}
-header{width:100%;max-width:420px;display:flex;justify-content:space-between;font-weight:700}
-#box{position:relative;flex:1;min-height:0;width:100%;max-width:420px}
-canvas{width:100%;height:100%;background:var(--sky);border-radius:18px;touch-action:none;display:block}
-#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-#menu[hidden]{display:none}
-h1{margin:0}
-header span{background:var(--sky);border:2px solid var(--btn);border-radius:99px;padding:4px 14px;min-width:90px;text-align:center}
-#box::after{content:"";position:absolute;inset:0;border:4px solid var(--btn);border-radius:18px;pointer-events:none}
-canvas{background:radial-gradient(#8fb8de 2px,transparent 3px) 0 0/70px 90px,radial-gradient(#8fb8de 1.5px,transparent 2px) 30px 40px/55px 65px,linear-gradient(transparent 92%,#fff 92%),var(--sky);animation:snow 8s linear infinite}
-@keyframes snow{to{background-position:0 360px,30px 365px,0 0,0 0}}
-#menu{z-index:1;inset:auto 24px;top:50%;transform:translateY(-50%);background:var(--bg);border:3px dashed var(--btn);border-radius:24px}
-#menu::before{content:"🎄🎅🎄";font-size:2.6rem}
-button:active{transform:translateY(4px);box-shadow:none}
-button{box-shadow:0 4px 0 #7d1f31}
-@media(prefers-reduced-motion:reduce){canvas{animation:none}}
-button{font:700 1.1rem Mali,sans-serif;background:var(--btn);color:var(--on);border:0;border-radius:99px;padding:12px 32px}
-</style>
-</head>
-<body>
-<header><span id="score"></span><span id="lives"></span><span id="best"></span></header>
-<div id="box">
-<canvas id="c" aria-label="สนามเกม"></canvas>
-<div id="menu"><h1 id="title">รับของขวัญ</h1><p id="msg">ลากนิ้วหรือกดลูกศรซ้ายขวา รับ 🎁 กับ ⭐ แต่อย่าโดน 🪨 เก็บ 🧲🛡️⏳❤️ เพื่อรับพลังพิเศษ</p><button id="go">เริ่มเล่น</button></div>
-</div>
+:root{color-scheme:light;--top:#35569a;--bot:#b4d4f2;--glass:#ffffff38;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--top:#0b1030;--bot:#3b2d66;--glass:#ffffff1c}}
+:root[data-theme="dark"]{color-scheme:dark;--top:#0b1030;--bot:#3b2d66;--glass:#ffffff1c}
+*{box-sizi่สng:border-box}html,body{height:100%;margin:0}
+body{font-familิ่y:Mali,sans-serif;color:#fff;background:linear-gradient(var(--top),var(--bot));overflow:hidden;user-select:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(#fff 2px,transparent 3px) 0 0/90px 120px,radial-gradient(#fff9 1.5px,transparent 2px) 40px 50px/60px 80px;animation:snow 12s linear infinite}
+@keyframes snow{to{background-position:0 480px,40px 530px}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+main{position:relative;height:100%;max-width:440px;margin:auto;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+main[hidden],[hidden]{display:none!important}
+h1{margin:0;font-size:2rem;text-shadow:0 3px 0 #b8294a,0 8px 18px #0007}
+button{font:700 1.05rem Mali,sans-serif;color:#fff;border:2px solid #fff7;border-radius:22px;padding:12px;background:var(--glass);box-shadow:0 6px 16px #0004,inset 0 1px 0 #fff6;backdrop-filter:blur(8px)}
+button:active{transform:scale(.95)}
+#menu{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#menu button{height:140px;background:linear-gradient(150deg,var(--a),var(--b))}
+#menu b{display:block;font-size:3.6rem;filter:drop-shadow(0 6px 4px #0006)}
+#hud{font-weight:700;background:var(--glass);border:2px solid #fff6;border-radius:99px;padding:6px}
+#area{position:relative;flex:1;min-height:0}
+canvas{widเาth:100%;height:100%;display:block;border-radius:26px;background:var(--glass);border:3px solid #ffd76a;box-shadow:0 0 24px #ffd76a66;touch-action:none}
+#over{position:absolute;inset:auto 24px;top:30%;padding:20px;border-radius:26px;background:#b8294af2;border:3px solid #ffd76a;display:flex;flex-direction:column;gap:10px}
+#grid{display:grid;gap:10px}
+#grid button{aspect-ratio:1;padding:0;font-size:2.3rem;background:linear-gradient(150deg,#ff6b81,#b8294a)}
+#grid button.oนาราราาา{background:linear-gradient(150deg,#fff,#ffe9b0);color:#222}
+</style></head><body>
+<main id="home"><h1>🎄 คริสต์มาสอาร์เคด 🎄</h1><div id="menu"></div></main>
+<main id="play" hidden><div id="hud" aria-live="polite"></div><div id="area"><canvas id="c"></canvas><div id="over" hidden><h1 id="ot"></h1><button id="re">เล่นอีกครั้ง</button></div></div><button onclick="back()">⬅ เลือกเกมอื่น</button></main>
+<main id="mini" hidden><h1 id="mt"></h1><div id="info" aria-live="polite"></div><div id="grid"></div><button id="again">🔄 เล่นใหม่</button><button onclick="back()">⬅ เลือกเกมอื่น</button></main>
 <script>
-const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),keys={};
-let W,H,x,items,score=0,lives=3,best=0,on=false,last,wait;
-try{best=+localStorage.getItem('gift-best')||0}catch(e){}
-function size(){W=c.clientWidth;H=c.clientHeight;const d=devicePixelRatio||1;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
-function hud(){$('score').textContent='คะแนน '+score;$('lives').textContent='❤️'.repeat(lives);$('best').textContent='สูงสุด '+best}
-let fx,combo,level,T,ac;
-const POW={'🧲':'แม่เหล็ก','🛡️':'โล่กันถ่าน','⏳':'สโลว์โม','❤️':'+1 ชีวิต'};
-function beep(f,d=.08){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=.08;o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function say(t,px,py){fx.push({t,x:Math.max(70,Math.min(W-70,px)),y:py,vx:0,vy:-60,life:1})}
-function burst(px,py,e){for(let k=0;k<8;k++)fx.push({t:e,x:px,y:py,vx:(Math.random()-.5)*260,vy:-Math.random()*220,life:.6,s:1})}
-function start(){size();x=W/2;items=[];fx=[];score=0;lives=3;combo=0;level=1;wait=0;T={'🧲':0,'🛡️':0,'⏳':0};on=true;last=performance.now();$('menu').hidden=true;hud();requestAnimationFrame(loop)}
-function hit(i){
-  if(i.e==='🪨'){
-    if(T['🛡️']>0){say('กันไว้ได้!',i.x,i.y);beep(300);return}
-    lives--;combo=0;burst(i.x,i.y,'💥');beep(90,.3);if(navigator.vibrate)navigator.vibrate(150)
-  }else if(POW[i.e]){
-    if(i.e==='❤️')lives=Math.min(5,lives+1);else T[i.e]=7;
-    say(POW[i.e],i.x,i.y);beep(1100,.2)
-  }else{
-    combo++;const m=Math.min(5,1+Math.floor(combo/5)),p=(i.e==='⭐'?3:1)*m;
-    score+=p;say('+'+p+(m>1?' x'+m:''),i.x,i.y);burst(i.x,i.y,'✨');beep(500+Math.min(combo,20)*30);
-    const n=1+Math.floor(score/25);if(n>level){level=n;say('เลเวล '+n+'!',W/2,H/2);beep(880,.35)}
-  }
+const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d'),rnd=n=>Math.floor(Math.random()*n);
+let mode=null,W,H,x,lane,items,score,lives,wait,combo,pow,last,timers=[],ac;
+function beep(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=.07;o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}catch(e){}}
+function show(id){timers.forEach(clearInterval);timers=[];mode=null;['home','play','mini'].forEach(i=>$(i).hidden=i!==id)}
+const back=()=>show('home');
+นาร size(){W=c.clientWidth;H=c.clientHeight;const d=devicePixelRatio||1;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+onresize=()=>{ifสmode)size()};
+function play(m){show('play');$('over').hidden=true;mode=m;size();x=W/2;lane=1;items=[];score=combo=wait=0;lives=3;pow={'🧲':0,'🛡️':0,'⏳':0};last=performance.now()}
+functiว่ฃon hit(e){
+ if(e==='🪨'||e==='🌲'){if(pow['🛡️']<=0){lives--;combo=0;beep(90);if(navigator.vibrate)navigator.vibrate(150)}return}
+ beep(600+Math.min(combo,20)*30);
+ if(e==='❤️')lives=Math.min(5,lives+1);else if(e in pow)pow[e]=7;else score+=(e==='⭐'?3:1)*Math.min(5,1+Math.floor(++combo/5))}
+function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min((t-last)/1000,.05));last=t;if(!mode)return;
+ for(const k in pow)pow[k]-=dt;
+ const ่สว=mode==='run',lx=i=>W*(i*2+1)/6,level=1+Math.floor(score/25);
+ if(run)x+=(lx(lane)-x)*12*dt;x=Math.max(30,Math.min(W-30,x));
+ if((wait-=dt)<=0){const r=Math.random();items.push({x:run?lx(rnd(3)):30+Math.random()*(W-60),y:-30,e:r<.3?(run?'🌲':'🪨'):r<.4?'⭐':r<.9?'🎁':['🧲','🛡️','⏳','❤️'][rnd(4)]});wait=Math.max(.32,.8-level*.06)}
+ g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+ if(run)for(const i of[1,2])g.fillRect(W*i/3,0,2,H);
+ items=.filter(o=>{o.y+=(150+level*35)*(pow['⏳']>0?.5:1)*dt;
+  if(o..่y>H-75&&o.y<H-25&&Math.abs(o.x-x)<40){hit(o.e);return false}
+  g.fon='36px่x serif';g.fillText(o.e,o.x,o.y);return o.y<H+30});
+น if(pow['🛡️']>0){g.strokeStyle='#7fd4ff';g.lineWidth=4;g.beginPath();g.arc(x,H-45,42,0,7);g.stroke()}
+ $('hud').textContent='⭐ '+score+'  '+'❤️'.repeat(Math.max(0,lives))+'  Lv.'+level+(combo>4?'  🔥'+combo:'')+Object.keys(pow).filter(k=>pow[k]>0).map(k=>'  '+k+Math.ceil(pow[k])).join('');
+ if(lives<=0){const m=mode;mode=null;$('ot').textContent='ได้ '+score+' คะแนน';$('re').onclick=()=>play(m);$('over').hidden=false}
 }
-function loop(t){
-  const dt=Math.min((t-last)/1000,.05);last=t;
-  for(const k in T)T[k]-=dt;
-  if(keys.ArrowLeft)x-=420*dt;if(keys.ArrowRight)x+=420*dt;
-  x=Math.max(30,Math.min(W-30,x));
-  if((wait-=dt)<=0){const r=Math.random(),P=Object.keys(POW);
-    items.push({x:25+Math.random()*(W-50),y:-30,e:r<Math.min(.45,.22+level*.03)?'🪨':r<.54?'⭐':r<.91?'🎁':P[Math.floor(Math.random()*4)]});
-    wait=Math.max(.28,.8-level*.07)}
-  const v=(150+level*35)*(T['⏳']>0?.5:1);
-  g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.fillStyle=getComputedStyle(document.body).color;
-  items=items.filter(i=>{
-    i.y+=v*dt;
-    if(T['🧲']>0&&i.e!=='🪨')i.x+=(x-i.x)*3*dt;
-    if(i.y>H-70&&i.y<H-25&&Math.abs(i.x-x)<42){hit(i);hud();return false}
-    if(i.y>=H+30){if(i.e==='🎁')combo=0;return false}
-    g.font='34px serif';g.fillText(i.e,i.x,i.y);return true});
-  fx=fx.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.s)p.vy+=500*dt;
-    g.globalAlpha=Math.max(0,Math.min(1,p.life*2));g.font='700 20px Mali,sans-serif';g.fillText(p.t,p.x,p.y);g.globalAlpha=1;return p.life>0});
-  g.font='700 16px Mali,sans-serif';
-  g.fillText('เลเวล '+level+(combo>1?'  คอมโบ '+combo:''),W/2,20);
-  g.fillText(Object.keys(T).filter(k=>T[k]>0).map(k=>k+' '+Math.ceil(T[k])).join('  '),W/2,44);
-  g.font='60px serif';g.fillText('🧺',x,H-40);
-  if(T['🛡️']>0){g.strokeStyle='#3aa0ff';g.lineWidth=4;g.beginPath();g.arc(x,H-40,42,0,7);g.stroke()}
-  if(lives>0)requestAnimationFrame(loop);else end()
-}
-function end(){
-  on=false;const record=score>best;
-  if(record){best=score;try{localStorage.setItem('gift-best',best)}catch(e){}}
-  hud();$('title').textContent=record?'สถิติใหม่!':'จบเกม';$('msg').textContent='ได้ '+score+' คะแนน ถึงเลเวล '+level;$('go').textContent='เล่นอีกครั้ง';$('menu').hidden=false}
-const move=e=>{if(on)x=e.clientX-c.getBoundingClientRect().left};
-c.onpointerdown=move;c.onpointermove=move;
-onkeydown=e=>keys[e.key]=true;onkeyup=e=>keys[e.key]=false;
-onresize=size;$('go').onclick=start;size();hud();
-</script>
-</body>
-</html>
+requestAnimationFrame(loop);
+const move=e=>{if(mode==='catch')x=e.clientX-c.getBoundingClientRect().left};
+c.onpointove=move;
+c.onpointerdown=e=>{move(e);if(mo==='run')lane=Math.max(0,Math.min(2,lane+(e.clientX<innerWidth/2?-1:1)))};
+onkeydown=e=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(mode==='run')lane=Math.max(0,Math.min(2,lane+d));else if(mode)x+=d*35};
+function board(title,cols,n,again){show('mini');$('mt').textContent=title;$('again').onclick=again;const G=$('grid');G.style.gridTemplateColumns='repeat('+cols+',1fr)';G.textContent='';return Array.from({length:n},()=>G.appendChild(document.createElement('button')))}
+function memory(){const e=['🎅','🎄','🎁','⛄','🦌','🔔','🍪','⭐'],d=[...e,...e].sort(()=>Math.random()-.5);let open=[],n=0,done=0;$('info').textContent='เปิดไพ่หาคู่ที่เหมือนกัน';
+ board('🃏 จับคู่ภาพ',4,16,memory).forEach((b,i)=>{b.textContent='❄️';b.onclick=()=>{if(open.length>1||b.className)return;b.className='open';b.textContent=d[i];beep(600);open.push(b);if(open.length<2)return;n++;const[p,q]=open;
+ if(p.textContent===q.textContent){open=[];done+=2;beep(1000)}else timers.push(setTimeout(()=>{for(const o of[p,q]){o.className='';o.textContent='❄️'}open=[]},800));
+ $('info').textContent=done===16?'ชนะแล้ว! ใช้ '+n+' ครั้ง 🎉':'เปิดไปแล้ว '+n+' ครั้ง'}})}
+function santa(){let pts=0,left=30,cur=0;const b=board('🎅 จิ้มซานต้า',3,9,santa),info=()=>$('info').textContent=left?'⏱ '+left+'   ⭐ '+pts:'หมดเวลา! ได้ '+pts+' คะแนน';
+ const pop=()=>{b[cur].textContent='';cur=(cur+1+rnd(8))%9;b[cur].textContent=Math.random()<.25?'💣':'🎅'};
+ b.forEach((o,i)=>o.onclick=()=>{if(!left||i!==cur||!o.textContent)return;const ok=o.textContent==='🎅';pts=ok?pts+1:Math.max(0,pts-3);beep(ok?900:90);o.textContent='';info()});
+ info();pop();timers.push(setInterval(pop,750),setInterval(()=>{left--;info();if(!left){timers.forEach(clearInterval);b[cur].textContent=''}},1000))}
+[['🎁','รับของขวัญ','#ff6b81','#b8294a',()=>play('catch')],['🛷','ขับเลื่อนหิมะ','#4fc3f7','#2456b8',()=>play('run')],['🃏','จับคู่ภาพ','#b98cff','#6236b5',memory],['🎅','จิ้มซานต้า','#4ed39a','#137a55',santa]].forEach(([i,n,a,b,f])=>{const o=$('menu').appendChild(document.createElement('button'));o.innerHTML='<b>'+i+'</b>'+n;o.style.setProperty('--a',a);o.style.setProperty('--b',b);o.onclick=f});
+</script></body></html>
