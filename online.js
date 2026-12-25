@@ -83,34 +83,78 @@ async function liveEntry(){const info=await api('live_info');openLive();el('h1',
  else{const ask=()=>{const i=el('input','',liveView);i.placeholder='ชื่อ TikTok (หลัง @)';el('button','เข้าโหมดไลฟ์',liveView,()=>liveStart(i.value))};
   if(info.tiktok){el('div','เคยใช้บัญชี @'+info.tiktok+' ใช้อันเก่าไหม',liveView);el('button','✅ ใช้ @'+info.tiktok,liveView,()=>liveStart(info.tiktok));const o=el('button','เปลี่ยนบัญชี',liveView,()=>{o.remove();ask()})}else ask()}
  el('button','⬅ กลับ',liveView,prof)}
-// เกมอื่นต่อไลฟ์ได้: สร้างออบเจกต์ที่มี chat(user,text) และ gift(user,ชื่อของขวัญ,จำนวน) แล้วใส่ใน LIVE_GAMES
-const LIVE_GAMES={sudoku:sudokuLive};
-async function liveStart(name){name=name.trim().replace(/^@+/,'');await api('live_start',{tiktok:name});openLive();const id=++liveRun;
- const status=el('div','กำลังเชื่อมต่อ...',liveView),box=el('div','',liveView),note=el('div','',liveView);
- const say=t=>note.textContent=t,game=LIVE_GAMES.sudoku(box,say);
- const test=el('input','',liveView);test.placeholder='ลองพิมพ์แทนคนดู เช่น B5 7';test.onkeydown=e=>{if(e.key==='Enter'){game.chat('ทดสอบ',test.value);test.value=''}};
- el('button','⬅ ออกจากโหมดไลฟ์',liveView,async()=>{await api('live_stop');prof()});
- let after=0;(async function loop(){if(id!==liveRun)return;
+// เกมอื่นต่อไลฟ์ได้: เพิ่มใน LIVE_GAMES ให้คืนออบเจกต์ chat(user,text), act(คำสั่ง,จำนวน,user), tick()
+const LIVE_GAMES={sudoku:['🔢 ซูโดกุ 9×9',sudokuLive]};
+const ACTIONS={winup:'➕ บวกวิน',windown:'➖ ลบวิน',reveal:'💡 เปิดเฉลย (ช่อง)',hide:'🪨 ลบคำตอบ (ช่อง)',addtime:'⏱ เพิ่มเวลา (วิ)',subtime:'⏱ ลดเวลา (วิ)',reset:'🔄 ขึ้นกระดานใหม่'};
+const cfgKey=g=>'xmas-live-'+uid+'-'+g;
+const cfgLoad=g=>{let c;try{c=JSON.parse(kept(cfgKey(g)))}catch(e){}return Object.assign({gifts:false,win:false,wins:0,minutes:0,rules:[]},c)};
+const cfgSave=(g,c)=>keepIt(cfgKey(g),JSON.stringify(c));
+const check=(text,on,parent,change)=>{const l=el('label',' '+text,parent),i=document.createElement('input');i.type='checkbox';i.checked=on;i.style.width='auto';i.onchange=()=>change(i.checked);l.prepend(i)};
+const giftImg=(src,parent)=>{if(!src)return;const i=el('img','',parent);i.referrerPolicy='no-referrer';i.src=src;i.width=28;i.alt='';i.style.verticalAlign='middle'};
+async function liveStart(name){name=name.trim().replace(/^@+/,'');await api('live_start',{tiktok:name});liveMenu(name,'sudoku')}
+function liveMenu(name,game){openLive();liveRun++;el('h1','เลือกเกม',liveView);
+ for(const g in LIVE_GAMES){const b=el('button',LIVE_GAMES[g][0],liveView,()=>liveMenu(name,g));b.className=g===game?'on':''}
+ el('button','⚙️ ตั้งค่า',liveView,()=>liveSettings(name,game));el('button','▶ เริ่มเล่น',liveView,()=>livePlay(name,game));
+ el('button','⬅ ออกจากโหมดไลฟ์',liveView,async()=>{await api('live_stop');prof()})}
+function liveSettings(name,game){openLive();const c=cfgLoad(game),redo=()=>{cfgSave(game,c);liveSettings(name,game)};
+ el('h1','⚙️ ตั้งค่า',liveView);check('เปิดของขวัญ',c.gifts,liveView,v=>{c.gifts=v;redo()});
+ el('div','เวลาต่อกระดาน (นาที, 0 = ไม่จับเวลา)',liveView);const t=el('input','',liveView);t.type='number';t.min=0;t.value=c.minutes;t.onchange=()=>{c.minutes=Math.max(0,+t.value||0);cfgSave(game,c)};
+ if(c.gifts){check('เปิดระบบวิน + −',c.win,liveView,v=>{c.win=v;redo()});
+  if(c.win)el('button','วินตอนนี้ '+c.wins+' · กดเพื่อรีเป็น 0',liveView,()=>{c.wins=0;redo()});
+  c.rules.forEach((r,i)=>{const row=el('div','',liveView);row.className='pl';giftImg(r.img,row);el('span',r.gift+' → '+ACTIONS[r.act]+' '+r.n,row);el('em','',row);el('button','ลบ',row,()=>{c.rules.splice(i,1);redo()})});
+  el('button','➕ เพิ่มของขวัญ',liveView,()=>pickGift(name,game))}
+ el('button','✅ เสร็จ',liveView,()=>liveMenu(name,game))}
+async function pickGift(name,game){openLive();el('h1','เลือกของขวัญ',liveView);
+ const q=el('input','',liveView);q.placeholder='ค้นหาชื่อของขวัญ';const info=el('div','กำลังโหลด...',liveView),list=el('div','',liveView);
+ el('button','🔄 โหลดใหม่',liveView,()=>pickGift(name,game));el('button','⬅ กลับ',liveView,()=>liveSettings(name,game));
+ const all=(await api('live_gifts')).gifts;
+ const paint=()=>{list.textContent='';const found=all.filter(g=>g.name.toLowerCase().includes(q.value.toLowerCase()));
+  info.textContent=all.length?'พบ '+found.length+' รายการ':'ยังไม่มีรายการจาก TikTok รอสักครู่แล้วกดโหลดใหม่ หรือพิมพ์ชื่อเอง';
+  if(!found.length&&q.value.trim())el('button','ใช้ชื่อ "'+q.value.trim()+'"',list,()=>ruleForm(name,game,{name:q.value.trim()}));
+  for(const g of found){const b=el('button','',list,()=>ruleForm(name,game,g));b.style.width='100%';giftImg(g.img,b);el('span',' '+g.name+' · '+g.coin+' 💎',b)}};
+ q.oninput=paint;paint()}
+function ruleForm(name,game,g){openLive();const c=cfgLoad(game);el('h1',g.name,liveView);giftImg(g.img,liveView);
+ const s=el('select','',liveView);s.style.cssText='font:inherit;padding:12px;border-radius:16px';
+ for(const k in ACTIONS)if(c.win||!k.startsWith('win'))el('option',ACTIONS[k],s).value=k;
+ const n=el('input','',liveView);n.type='number';n.min=1;n.value=1;s.onchange=()=>n.value=s.value.endsWith('time')?30:1;
+ el('button','บันทึก',liveView,()=>{c.rules=c.rules.filter(r=>r.gift!==g.name);c.rules.push({gift:g.name,img:g.img||'',act:s.value,n:Math.max(1,Math.round(+n.value)||1)});cfgSave(game,c);liveSettings(name,game)});
+ el('button','⬅ กลับ',liveView,()=>pickGift(name,game))}
+function livePlay(name,game){openLive();const id=++liveRun,c=cfgLoad(game);
+ const status=el('div','กำลังเชื่อมต่อ...',liveView),winBox=el('h1','',liveView),box=el('div','',liveView),note=el('div','',liveView);
+ const say=t=>note.textContent=t,win=d=>{if(!c.win)return;c.wins+=d;cfgSave(game,c);winBox.textContent='🏆 วิน '+c.wins};
+ winBox.hidden=!(c.gifts&&c.win);c.win=c.gifts&&c.win;win(0);
+ const g=LIVE_GAMES[game][1](box,say,c,win);
+ const gift=(user,gname,count)=>{say('🎁 '+user+' ส่ง '+gname+' x'+count);if(!c.gifts)return;const r=c.rules.find(r=>r.gift.toLowerCase()===gname.toLowerCase());if(!r)return;
+  const n=r.n*count;if(r.act==='winup')win(n);else if(r.act==='windown')win(-n);else g.act(r.act,n,user)};
+ const test=el('input','',liveView);test.placeholder='ทดลอง: B5 7 หรือชื่อของขวัญ';test.onkeydown=e=>{if(e.key!=='Enter')return;const v=test.value.trim();c.rules.some(r=>r.gift.toLowerCase()===v.toLowerCase())?gift('ทดสอบ',v,1):g.chat('ทดสอบ',v);test.value=''};
+ el('button','⬅ กลับ',liveView,()=>liveMenu(name,game));
+ const clock=setInterval(()=>id===liveRun?g.tick():clearInterval(clock),1000);
+ let after=0,first=true;(async function loop(){if(id!==liveRun)return;
   try{const r=await api('live_events',{after});if(id!==liveRun)return;
    if(!r.on){await api('live_start',{tiktok:name});after=0}
-   else{status.textContent='@'+name+' · '+r.status;for(const e of r.events){after=e.n;if(e.kind==='chat')game.chat(e.user,e.text);else{say('🎁 '+e.user+' ส่ง '+e.text+' x'+e.count);game.gift(e.user,e.text,e.count)}}}
+   else{status.textContent='@'+name+' · '+r.status;for(const e of r.events){after=e.n;if(first)continue;if(e.kind==='chat')g.chat(e.user,e.text);else gift(e.user,e.text,e.count)}first=false}
   }catch(e){status.textContent=e.message}setTimeout(loop,1200)})()}
-function sudokuLive(box,say){const KEY='xmas-sudoku-'+uid,mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function sudokuLive(box,say,c,win){const KEY='xmas-sudoku-'+uid,mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
  const make=()=>{const order=()=>mix([0,1,2]).flatMap(b=>mix([0,1,2]).map(i=>b*3+i)),R=order(),C=order(),N=mix([1,2,3,4,5,6,7,8,9]);
-  const sol=R.flatMap(r=>C.map(c=>N[(r*3+(r/3|0)+c)%9])),holes=new Set(mix([...sol.keys()]).slice(0,40));
-  return{sol,now:sol.map((v,i)=>holes.has(i)?0:v),by:{},top:{}}};
- let s;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s||make();const cool={};
- const grid=el('div','',box);grid.style.cssText='display:grid;grid-template-columns:repeat(10,1fr);text-align:center;font-weight:700';
- const top=el('div','',box),lab=el('label',' ของขวัญเปิดเฉลย 1 ช่อง/ชิ้น',box),auto=document.createElement('input');auto.type='checkbox';auto.style.width='auto';lab.prepend(auto);
- el('div','คนดูพิมพ์: แถว คอลัมน์ เลข เช่น B5 7',box);
- function paint(){grid.textContent='';el('span','',grid);for(let c=1;c<=9;c++)el('span',c,grid).style.color='#ffd76a';
-  s.now.forEach((v,i)=>{const r=i/9|0,c=i%9;if(!c)el('span','ABCDEFGHI'[r],grid).style.color='#ffd76a';
-   const d=el('span',v||'·',grid);d.style.cssText='aspect-ratio:1;display:grid;place-items:center;border:1px solid #fff5;background:'+((r/3|0)+(c/3|0))%2*1;d.style.background=((r/3|0)+(c/3|0))%2?'#ffffff33':'#00000033';if(s.by[i])d.style.color='#7dffb2'});
-  top.textContent='🏆 '+(Object.entries(s.top).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,p])=>n+' '+p).join(' · ')||'ยังไม่มีคนตอบถูก');
-  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
- function fill(i,user){s.now[i]=s.sol[i];s.by[i]=user;paint();if(s.now.every(Boolean)){say('🎉 ครบกระดานแล้ว! กระดานใหม่ใน 8 วินาที');const old=s;setTimeout(()=>{if(s===old){s=make();paint()}},8000)}}
+  const sol=R.flatMap(r=>C.map(k=>N[(r*3+(r/3|0)+k)%9])),holes=new Set(mix([...sol.keys()]).slice(0,40));
+  return{sol,now:sol.map((v,i)=>holes.has(i)?0:v),by:{},top:{},left:c.minutes*60}};
+ let s;try{s=JSON.parse(kept(KEY))}catch(e){}s=s||make();if(!c.minutes)s.left=0;else if(!s.left)s.left=c.minutes*60;const cool={};
+ const clock=el('div','',box),grid=el('div','',box);grid.style.cssText='display:grid;grid-template-columns:repeat(10,1fr);text-align:center;font-weight:700';
+ const top=el('div','',box);el('div','คนดูพิมพ์: แถว คอลัมน์ เลข เช่น B5 7',box);
+ const time=()=>clock.textContent=c.minutes?'⏱ '+(s.left/60|0)+':'+String(s.left%60).padStart(2,'0'):'';
+ function paint(){grid.textContent='';el('span','',grid);for(let k=1;k<=9;k++)el('span',k,grid).style.color='#ffd76a';
+  s.now.forEach((v,i)=>{const r=i/9|0,k=i%9;if(!k)el('span','ABCDEFGHI'[r],grid).style.color='#ffd76a';
+   const d=el('span',v||'·',grid);d.style.cssText='aspect-ratio:1;display:grid;place-items:center;border:1px solid #fff5';d.style.background=((r/3|0)+(k/3|0))%2?'#ffffff33':'#00000033';if(s.by[i])d.style.color='#7dffb2'});
+  top.textContent='🏆 '+(Object.entries(s.top).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,p])=>n+' '+p).join(' · ')||'ยังไม่มีคนตอบถูก');time();keepIt(KEY,JSON.stringify(s))}
+ const fresh=()=>{s=make();paint()};
+ function fill(i,user){s.now[i]=s.sol[i];s.by[i]=user;paint();if(s.now.every(Boolean)){win(1);say('🎉 ครบกระดานแล้ว! กระดานใหม่ใน 8 วินาที');const old=s;setTimeout(()=>{if(s===old)fresh()},8000)}}
+ const some=list=>list[rnd(list.length)];
  paint();
  return{chat(user,text){const m=String(text).trim().match(/^([a-i])\s*([1-9])[\s=:]*([1-9])$/i);if(!m||Date.now()<(cool[user]||0))return;
    const i=(m[1].toUpperCase().charCodeAt(0)-65)*9+ +m[2]-1;if(s.now[i])return;
    if(s.sol[i]===+m[3]){s.top[user]=(s.top[user]||0)+1;say('✅ '+user+' ตอบ '+m[1].toUpperCase()+m[2]+' ถูก');beep(900);fill(i,user)}else{cool[user]=Date.now()+5000;say('❌ '+user+' ยังไม่ถูก')}},
-  gift(user,name,count){if(!auto.checked)return;for(let n=Math.min(count,10);n>0;n--){const open=[...s.now.keys()].filter(i=>!s.now[i]);if(!open.length)return;fill(open[rnd(open.length)],user)}}}}
+  act(act,n,user){if(act==='reset')return fresh();
+   if(act==='addtime'||act==='subtime'){if(c.minutes){s.left=Math.max(1,s.left+(act==='addtime'?n:-n));paint()}return}
+   for(let k=Math.min(n,20);k>0;k--){if(act==='reveal'){const open=[...s.now.keys()].filter(i=>!s.now[i]);if(open.length)fill(some(open),user)}
+    else{const done=Object.keys(s.by).filter(i=>s.now[i]);if(done.length){const i=some(done);s.now[i]=0;delete s.by[i]}}}paint()},
+  tick(){if(!c.minutes||!s.now.includes(0))return;if(--s.left<=0){say('⏰ หมดเวลา ขึ้นกระดานใหม่');fresh()}else{time();keepIt(KEY,JSON.stringify(s))}}}}
