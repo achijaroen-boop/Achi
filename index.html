@@ -34,6 +34,8 @@ input{font:inherit;padding:11px 16px;border-radius:16px;border:2px solid #fff8;b
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.row>*{flex:1}
 .on{background:#ffd76a;color:#3a2200}
 ol{margin:0;padding:12px 16px 12px 42px;text-align:left;background:var(--glass);border-radius:20px;min-height:90px}
+#list{list-style:none;padding:8px;max-height:45vh;overflow-y:auto}.pl{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:4px 0;border-radius:16px;background:var(--glass);text-align:left}.pl.me{outline:2px solid #ffd76a}.pl b{min-width:2em}.pl em{margin-left:auto;font-style:normal}.av{font-size:1.5rem;border:3px solid transparent;border-radius:50%;padding:0 4px}
+#view{width:60%;margin:auto;border-radius:16px;border:3px solid #ffd76a}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#b8294a;padding:8px 18px;border-radius:99px;z-index:9}
 </style></head><body>
 <main id="auth"><h1>🎄 คริสต์มาสอาร์เคด</h1><div class="row"><button id="tl">ล็อกอิน</button><button id="tr">สมัคร</button></div>
 <input id="name" placeholder="ชื่อจริง (ใช้เข้าไอดี)" autocomplete="off"><input id="nick" placeholder="ชื่อเล่น (โชว์บนบอร์ด)" maxlength="16"><input id="pw" type="password" placeholder="รหัสผ่าน"><input id="pw2" type="password" placeholder="ยืนยันรหัสผ่าน">
@@ -53,7 +55,7 @@ function show(id){if(sess)finish(null);timers.forEach(clearInterval);timers=[];m
 const back=()=>gid?lobby(gid):show('home');
 function size(){W=c.clientWidth;H=c.clientHeight;const d=devicePixelRatio||1;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
 onresize=()=>{if(mode)size()};
-function play(m){show('play');$('jb').hidden=m!=='run';$('over').hidden=true;mode=m;size();x=W/2;lane=1;items=[];score=combo=wait=0;lives=3;pow={'🧲':0,'🛡️':0,'⏳':0};last=performance.now()}
+function play(m){show('play');$('jb').hidden=m!=='run';$('over').hidden=true;mode=m;size();x=W/2;lane=1;items=[];score=combo=wait=0;lives=3;pow={'🧲':0,'🛡️':0,'⏳':0};last=performance.now();if(m==='catch'&&perk('p_catch'))pow['🧲']=pow['🛡️']=7}
 function hit(e){
  if(e==='⏳'){pow[e]=6;beep(150);return}
  if(e==='🪨'){if(pow['🛡️']<=0){lives--;combo=0;beep(90);if(navigator.vibrate)navigator.vibrate(150)}return}
@@ -120,12 +122,14 @@ function board(title,cols,n,again){show('mini');$('again').hidden=false;$('mt').
 function memory(){const e=['🎅','🎄','🎁','⛄','🦌','🔔','🍪','⭐'],d=[...e,...e].sort(()=>Math.random()-.5);let open=[],n=0,done=0;$('info').textContent='เปิดไพ่หาคู่ที่เหมือนกัน';
  board('🃏 จับคู่ภาพ',4,16,memory).forEach((b,i)=>{b.textContent='❄️';b.onclick=()=>{if(open.length>1||b.className)return;b.className='open';b.textContent=d[i];beep(600);open.push(b);if(open.length<2)return;n++;const[p,q]=open;
  if(p.textContent===q.textContent){open=[];done+=2;beep(1000);if(done===16)finish(n)}else timers.push(setTimeout(()=>{for(const o of[p,q]){o.className='';o.textContent='❄️'}open=[]},800));
- $('info').textContent=done===16?'ชนะแล้ว! ใช้ '+n+' ครั้ง 🎉':'เปิดไปแล้ว '+n+' ครั้ง'}})}
-function santa(){let pts=0,left=30,cur=0;const b=board('🎅 จิ้มซานต้า',3,9,santa),info=()=>$('info').textContent=left?'⏱ '+left+'   ⭐ '+pts:'หมดเวลา! ได้ '+pts+' คะแนน';
- const pop=()=>{b[cur].textContent='';cur=(cur+1+rnd(8))%9;b[cur].textContent=Math.random()<.25?'💣':'🎅'};
- b.forEach((o,i)=>o.onclick=()=>{if(!left||i!==cur||!o.textContent)return;const ok=o.textContent==='🎅';pts=ok?pts+1:Math.max(0,pts-3);beep(ok?900:90);o.textContent='';info()});
+ $('info').textContent=done===16?'ชนะแล้ว! ใช้ '+n+' ครั้ง 🎉':'เปิดไปแล้ว '+n+' ครั้ง'}});
+ if(perk('p_memory')){const B=[...$('grid').children];B.forEach((b,i)=>{b.className='open';b.textContent=d[i]});timers.push(setTimeout(()=>B.forEach(b=>{b.className='';b.textContent='❄️'}),2000))}}
+function santa(){let pts=0,left=perk('p_santa')?40:30,cur=0;const b=board('🎅 จิ้มซานต้า',3,9,santa),info=()=>$('info').textContent=left?'⏱ '+left+'   ⭐ '+pts:'หมดเวลา! ได้ '+pts+' คะแนน';
+ const pop=()=>{b[cur].textContent='';cur=(cur+1+rnd(8))%9;b[cur].textContent=Math.random()<.25?'💣':Math.random()<.12?'🤶':'🎅'};
+ b.forEach((o,i)=>o.onclick=()=>{if(!left||i!==cur||!o.textContent)return;const ok=o.textContent!=='💣';pts=ok?pts+(o.textContent==='🤶'?3:1):Math.max(0,pts-3);beep(ok?900:90);o.textContent='';info()});
  info();pop();timers.push(setInterval(pop,750),setInterval(()=>{left--;info();if(!left){finish(pts);timers.forEach(clearInterval);b[cur].textContent=''}},1000))}
 const GAMES={catch:['🎁','รับของขวัญ','#ff6b81','#b8294a',()=>play('catch')],run:['🛷','ขับเลื่อนหิมะ','#4fc3f7','#2456b8',startRun],memory:['🃏','จับคู่ภาพ','#b98cff','#6236b5',memory],santa:['🎅','จิ้มซานต้า','#4ed39a','#137a55',santa]},AV=['🎅','🦌','⛄','🐱','🐼','🦊'];
+let perk=()=>false;
 let db={},uid=null,gid=null,sess=null,reg=false,tab='best';
 try{db=JSON.parse(localStorage.getItem('xmas-users'))||{}}catch(e){}
 function store(){try{localStorage.setItem('xmas-users',JSON.stringify(db))}catch(e){}}
