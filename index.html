@@ -136,7 +136,7 @@ function store(){try{localStorage.setItem('xmas-users',JSON.stringify(db))}catch
 const hash=t=>{let h=5381;for(const ch of 'xm:'+t)h=(h*33^ch.codePointAt(0))>>>0;return h};
 function begin(id){sess={id,t:Date.now()}}
 function finish(v){if(!sess||!uid)return;const st=db[uid].stats,r=st[sess.id]||(st[sess.id]={best:null,plays:0,time:0});r.plays++;r.time+=Math.round((Date.now()-sess.t)/1000);
- if(v!==null&&(r.best===null||(sess.id==='memory'?v<r.best:v>r.best)))r.best=v;sess=null;store()}
+ if(v!==null&&(r.best===null||(sess.id==='memory'||sess.id==='link'?v<r.best:v>r.best)))r.best=v;sess=null;store()}
 function home(){gid=null;show('home');$('me').textContent=db[uid].av+' '+db[uid].nick+' · โปรไฟล์'}
 function board_(){const low=gid==='memory'&&tab==='best';
  [...$('tabs').children].forEach(t=>t.className=t.dataset.k===tab?'on':'');
