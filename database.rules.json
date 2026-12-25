@@ -1,9 +1,0 @@
-{"rules":{
-"users":{".read":"auth!=null","$u":{".write":"auth.uid===$u"}},
-"names":{"$n":{".read":"auth!=null",".write":"auth!=null && !data.exists() && newData.val()===auth.uid"}},
-"friends":{"$u":{".read":"auth.uid===$u",".write":"auth.uid===$u"}},
-"invites":{"$to":{".read":"auth.uid===$to","$from":{".write":"auth.uid===$from || auth.uid===$to"}}},
-"rooms":{"$r":{".read":"auth!=null",".write":"auth!=null && !data.exists() && newData.child('host').val()===auth.uid",
- "start":{".write":"root.child('rooms/'+$r+'/host').val()===auth.uid"},
- "players":{"$s":{".write":"auth!=null && $s.matches(/^p[0-4]$/) && (data.child('uid').val()===auth.uid || (!data.exists() && newData.child('uid').val()===auth.uid))"}}}}
-}}
